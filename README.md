@@ -24,7 +24,7 @@ Local machine and device guidance can be reviewed without a signing key. Permiss
 
 [Local quick-start evidence](docs/projects/in-progress/SECURITY_CARD/evidence/local-quick-start.md)
 
-Security plugin for Total Recall. Audit machines and mesh fleets, review network exposure, repair local SSH permissions, audit installed plugins and inspect websites.
+Security plugin for Present. Audit machines and mesh fleets, review network exposure, repair local SSH permissions, audit installed plugins and inspect websites.
 
 ```sh
 total-recall security machine --json

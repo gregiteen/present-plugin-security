@@ -40,7 +40,7 @@ const MARKUP = [
   '@media(max-width:620px){header,.workbench{grid-template-columns:1fr}header>button{justify-self:start}}',
   '</style>',
   '<main aria-label="Security evidence desk">',
-  '<header><div><div class="mark">Total Recall · Security</div><h2>Evidence desk</h2><p>Choose what to inspect, then review the observed scope.</p></div><button type="button" id="refresh-status">Refresh status</button></header>',
+  '<header><div><div class="mark">Present · Security</div><h2>Evidence desk</h2><p>Choose what to inspect, then review the observed scope.</p></div><button type="button" id="refresh-status">Refresh status</button></header>',
   '<dl aria-label="Local capability status"><div><dt>Runtime platform</dt><dd id="platform">Checking…</dd></div><div><dt>Assessment profiles</dt><dd id="profiles">Checking…</dd></div><div><dt>Session owner</dt><dd id="auth">Checking…</dd></div></dl>',
   '<p id="local-state" role="status">Reading local capability metadata…</p>',
   '<div class="workbench"><section aria-label="Start an assessment">',
