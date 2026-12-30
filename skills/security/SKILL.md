@@ -6,7 +6,7 @@ version: 0.4.9
 
 # Security plugin
 
-Discover `total-recall security status --json` and installed mesh/auth capabilities. Security owns its assessments and local SSH permission repair. Mesh owns machine discovery and remote execution. Auth owns every credential. No ambient credential, default key, core secret store or alternate-machine fallback is permitted.
+Discover `total-recall security status --json` and installed mesh/auth capabilities. Use `present security decrypt` only with an Auth-resolved `SECURITY_MASTER_KEY` when decrypting authorized payloads. Security owns its assessments and local SSH permission repair. Mesh owns machine discovery and remote execution. Auth owns every credential. No ambient credential, default key, core secret store or alternate-machine fallback is permitted.
 
 Use `security machine --json` for the current host or `security network --json` for its network posture. Reports include firewall, disk protection, effective SSH settings, TCP/UDP bindings and SSH file metadata. macOS additionally checks Gatekeeper, System Integrity Protection and update scheduling. Linux inspects UFW, root encryption ancestry and update-service configuration. Unsupported tools, privileges and storage layouts remain unavailable. An enabled firewall alone does not certify its rules; configured update services do not prove patch currency.
 
