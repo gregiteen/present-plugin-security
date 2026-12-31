@@ -15,7 +15,8 @@
   "branding": {
     "name": "Security Assessments",
     "color": "#31564b",
-    "badge": "Evidence desk"
+    "badge": "Evidence desk",
+    "logo": "ui/logo.svg"
   },
   "auth": {
     "plugin": "auth",
