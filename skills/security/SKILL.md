@@ -1,7 +1,7 @@
 ---
 name: security
 description: Audit plugin credentials, assess machine and mesh security, and verify machine and website protections using the Security plugin.
-version: 0.4.9
+version: 0.4.10
 ---
 
 # Security plugin
@@ -37,4 +37,4 @@ Manual outcomes are user-attested: reviewed is never automatic passed; coverage.
 Windows/Android collectors are fixture-tested on the sanctioned Mac mini; live execution on those operating systems is not yet verified. No mobile management or Verified Access integration is connected. Keep these limitations visible until actual device evidence establishes coverage.
 
 
-Scanner coverage now includes JavaScript/TypeScript, Python and shell/PowerShell source. Dynamic credential reads, synthetic provider/signing defaults and linked uninspected source produce redacted review findings. Coverage limits fail explicitly; source review does not establish runtime enforcement. `security --help` lists actual commands. Latest scanner/device suite: 28 tests passed on sanctioned node, exit 0. All-plugin audit remains failed while CRM credential paths are unresolved.
+Scanner coverage includes JavaScript/TypeScript, Python, shell/PowerShell, Markdown agent instructions, JSON/JSONC, common environment/configuration files and text key material. It reports embedded credential candidates, private-key markers, credential containers without opening them, dynamic credential reads, synthetic signing defaults and uninspected links. No source includes or environment references are followed. Private runtime state stays outside source scan scope. Findings omit source excerpts and matched values. No-follow bounded reads recheck file identity; unreadable or changed files produce an incomplete result. Read `coverage` and `status` from the CLI; an empty or unsupported selected source is incomplete, and an empty findings list does not establish runtime enforcement, Git-history coverage or certification. Test evidence belongs to the current owner revision and separate production qualification.

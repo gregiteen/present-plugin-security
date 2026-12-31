@@ -416,7 +416,7 @@ export function configureSiteSecurity(app) {
 // 7. STATIC CODE SCANNER & PLUGIN AUDITOR
 // ─────────────────────────────────────────────────────────────────────────────
 
-function scanPath(targetPath) { return scanSource(targetPath); }
+function scanPath(targetPath, coverage) { return scanSource(targetPath, coverage); }
 
 async function discoverPluginEntries() {
   const host = process.env.TR_PACKAGE_ROOT;
@@ -451,7 +451,8 @@ async function auditPlugins({ harden = false } = {}) {
     }
 
     let codeFindings;
-    try { codeFindings = scanPath(fs.realpathSync(dir)); }
+    const sourceCoverage = {};
+    try { codeFindings = scanPath(fs.realpathSync(dir), sourceCoverage); }
     catch {
       results.push({ plugin: pluginId, path: dir, scope, status: 'error', error: 'Plugin source scan did not establish coverage', findings_count: findings.length, findings });
       continue;
@@ -466,7 +467,8 @@ async function auditPlugins({ harden = false } = {}) {
       plugin: pluginId,
       path: dir,
       scope,
-      status: findings.some(f => ["CRITICAL", "HIGH"].includes(f.severity)) ? "vulnerable" : findings.length ? "review-required" : "passed",
+      status: !sourceCoverage.scope_complete ? "incomplete" : findings.some(f => ["CRITICAL", "HIGH"].includes(f.severity)) ? "vulnerable" : findings.length ? "review-required" : "passed",
+      source_coverage: sourceCoverage,
       hardened: false,
       findings_count: findings.length,
       findings
@@ -646,7 +648,9 @@ async function auditCommand(args) {
     });
   }
 
-  const passed = !findings.some(f => ["CRITICAL", "HIGH"].includes(f.severity)) && pluginAudit.length > 0 && !pluginAudit.some(p => p.status === "error");
+  const incompletePlugins = pluginAudit.filter(p => ["error", "incomplete"].includes(p.status));
+  if (incompletePlugins.length) findings.push({ category: "plugins", target: `${incompletePlugins.length} plugin(s)`, severity: "HIGH", message: "Source assessment incomplete; review owning plugin coverage" });
+  const passed = !findings.some(f => ["CRITICAL", "HIGH"].includes(f.severity)) && pluginAudit.length > 0 && incompletePlugins.length === 0;
   const result = {
     audit: "Total Recall Security Baseline Audit",
     passed,
@@ -679,7 +683,7 @@ async function pluginsCommand(args) {
 
   const summary = {
     timestamp: new Date().toISOString(),
-    status: results.length === 0 || results.some(item => item.status === "error") ? "incomplete" : results.some(item => item.status === "vulnerable") ? "at-risk" : totalFindings ? "review-required" : "passed",
+    status: results.length === 0 || results.some(item => ["error", "incomplete"].includes(item.status)) ? "incomplete" : results.some(item => item.status === "vulnerable") ? "at-risk" : totalFindings ? "review-required" : "passed",
     total_plugins: results.length,
     total_findings: totalFindings,
     hardened_count: totalHardened,
@@ -751,22 +755,26 @@ async function secureAllCommand(args) {
 async function scanCommand(args) {
   const json = args.includes("--json");
   const target = args.find((a) => !a.startsWith("--")) || ".";
-  const findings = scanPath(target);
+  const coverage = {};
+  const findings = scanPath(target, coverage);
 
   const report = {
-    scanner: "Total Recall SAST & Secret Leak Analyzer",
+    scanner: "Present SAST & Secret Leak Analyzer",
     timestamp: new Date().toISOString(),
     target,
+    coverage,
+    status: !coverage.scope_complete ? "incomplete" : findings.length ? "review-required" : "no-source-findings",
     total_findings: findings.length,
     critical: findings.filter((f) => f.severity === "CRITICAL").length,
     high: findings.filter((f) => f.severity === "HIGH").length,
     findings
   };
 
-  if (report.critical || report.high) process.exitCode = 1;
+  if (!coverage.scope_complete || report.critical || report.high) process.exitCode = 1;
   if (json) console.log(JSON.stringify(report, null, 2));
   else {
     console.log(`Security Scan for: ${target}`);
+    console.log(`Scope: ${coverage.files_scanned} source text file(s), ${coverage.scope_complete ? 'bounded scan complete' : 'incomplete'}; no runtime assurance`);
     console.log(`Findings: ${report.total_findings} (${report.critical} critical, ${report.high} high)`);
     for (const f of findings) {
       console.log(`  • [${f.severity}] ${f.file}:${f.line} - ${f.rule}`);

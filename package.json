@@ -1,6 +1,6 @@
 {
   "name": "tr-plugin-security",
-  "version": "0.4.9",
+  "version": "0.4.10",
   "type": "module",
   "description": "Standalone security suite for Present: static analysis, file and permission hardening schemes, AES-256-GCM encryption tools, and egress audit controls",
   "scripts": {
@@ -17,6 +17,7 @@
     "plugin.json",
     "DESIGN.md",
     "README.md",
+    "SECURITY.md",
     "LICENSE",
     "src/",
     "!src/**/*.spec.mjs",

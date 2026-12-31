@@ -71,6 +71,25 @@ test('plugin audit inspects explicit installed fixture and refuses manifest pseu
   assert.equal(report.status, 'at-risk'); assert.equal(exit, 1);
   assert.equal(report.plugins[0].path, plugin);
   assert.equal(JSON.parse(fs.readFileSync(path.join(plugin, 'plugin.json'))).auth, undefined);
+  fs.symlinkSync(path.join(plugin, 'plugin.json'), path.join(plugin, 'uninspected.json'));
+  const incomplete = await capture(['plugins']);
+  assert.equal(incomplete.exit, 1);
+  assert.equal(incomplete.report.status, 'incomplete');
+  assert.equal(incomplete.report.plugins[0].source_coverage.scope_complete, false);
+});
+test('scan CLI reports scoped evidence and does not pass an empty source target', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'security-coverage-cli-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const empty = await capture(['scan', root]);
+  assert.equal(empty.exit, 1);
+  assert.equal(empty.report.status, 'incomplete');
+  assert.equal(empty.report.coverage.files_scanned, 0);
+  fs.writeFileSync(path.join(root, 'AGENTS.md'), 'Use authorized tools only.');
+  const clean = await capture(['scan', root]);
+  assert.equal(clean.exit, 0);
+  assert.equal(clean.report.status, 'no-source-findings');
+  assert.equal(clean.report.coverage.scope_complete, true);
+  assert.equal(clean.report.coverage.files_scanned, 1);
 });
 test('missing scan target and unsafe credential argv fail closed', async () => {
   assert.equal((await capture(['scan', '/does-not-exist/security-fixture'])).exit, 1);

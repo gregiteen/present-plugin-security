@@ -45,6 +45,13 @@ test('Home automatically reads metadata, keeps assessments deliberate, and rende
         if (action === 'probe') {
           throw new Error('Diagnostic prefix\n' + JSON.stringify({ status: 200, ok: true, security_headers: { hsts: false }, endpoint: 'private-endpoint' }));
         }
+        if (action === 'scan') {
+          throw new Error(JSON.stringify({
+            status: 'incomplete', total_findings: 2,
+            coverage: { profile: 'bounded-source-text-v1', files_scanned: 10, files_considered: 12, credential_containers_unopened: 2, excluded_entries: 4, unsupported_files: 1, scope_complete: false },
+            target: '/private/source-path', findings: [{ file: '/private/source-canary', detail: 'private-source-value' }]
+          }));
+        }
         throw new Error('untrusted diagnostic private-canary');
       },
     };
@@ -92,6 +99,17 @@ test('Home automatically reads metadata, keeps assessments deliberate, and rende
     assert.equal(root.querySelector('#report-state').textContent, 'Review required');
     assert.match(root.querySelector('#facts').textContent, /0 of 1/);
     assert.ok(!root.textContent.includes('private-endpoint'));
+
+    root.querySelector('#source').value = '/approved/fixture';
+    root.querySelector('#scan-form button').click();
+    await settle();
+    assert.deepEqual(calls[4], ['scan', ['/approved/fixture', '--json']]);
+    assert.equal(root.querySelector('#report-state').textContent, 'Incomplete');
+    assert.match(root.querySelector('#facts').textContent, /Source text files inspected10/);
+    assert.match(root.querySelector('#facts').textContent, /Credential containers not opened2/);
+    assert.match(root.querySelector('#facts').textContent, /Bounded source coverageIncomplete/);
+    assert.ok(!root.textContent.includes('private-source'));
+    assert.ok(!root.textContent.includes('/private/source-path'));
 
     root.querySelector('#device-label').value = 'Test phone';
     const enter = new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });

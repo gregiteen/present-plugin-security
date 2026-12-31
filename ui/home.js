@@ -4,6 +4,7 @@ const PLATFORM_LABELS = {
 };
 const STATES = {
   'at-risk': 'At risk', incomplete: 'Incomplete', 'review-required': 'Review required',
+  'no-source-findings': 'No findings in bounded source scope',
   passed: 'Passed in inspected scope', reviewed: 'Manually reviewed', plan: 'Plan only',
   unavailable: 'Unavailable', 'header-check-passed': 'Header check passed',
   pass: 'Observed', fail: 'Needs attention', review: 'Review', unverified: 'Unverified',
@@ -48,7 +49,7 @@ const MARKUP = [
   '<h3>Assess a target</h3><p>Use the machine, network and mesh controls for targets you administer.</p>',
   '<div class="buttons"><button type="button" data-action="machine">This machine</button><button type="button" data-action="network">Network posture</button><button type="button" data-action="fleet">Mesh fleet</button></div>',
   '<details><summary>Mesh target</summary><form id="mesh-form"><label>Discovered machine<input id="target" maxlength="128" required></label><button type="button">Inspect target</button></form></details>',
-  '<details><summary>Source and plugin review</summary><div class="buttons"><button type="button" data-action="plugins">Installed plugins</button><button type="button" data-action="audit">Baseline audit</button></div><form id="scan-form"><label>Source directory<input id="source" maxlength="512" required></label><button type="button">Review source</button></form></details>',
+  '<details><summary>Source and plugin review</summary><p>Review approved source and agent instructions. A bounded scan is not a runtime security certification.</p><div class="buttons"><button type="button" data-action="plugins">Installed plugins</button><button type="button" data-action="audit">Baseline audit</button></div><form id="scan-form"><label>Source directory<input id="source" maxlength="512" required></label><button type="button">Review source</button></form></details>',
   '<details><summary>Website headers</summary><p>Check a single HTTPS URL you are authorized to test.</p><form id="web-form"><label>HTTPS URL<input id="website" type="url" maxlength="512" required placeholder="https://example.org"></label><button type="button">Check response</button></form></details>',
   '<details><summary>Device evidence</summary><p>Guided answers are your observations. Enter only a label and the outcome of each check.</p>',
   '<form id="device-form"><label>Platform<select id="device-platform"><option value="ios">iPhone</option><option value="ipados">iPad</option><option value="android">Android</option><option value="chromeos">ChromeOS</option><option value="chromeos-flex">ChromeOS Flex</option><option value="windows">Windows</option></select></label><label>Device label<input id="device-label" maxlength="80" required></label><button type="button">Load review</button></form>',
@@ -229,6 +230,16 @@ export class SecurityHome extends HTMLElement {
       ['HTTPS response status', number(report.status)],
       ['Response latency (ms)', number(report.latency_ms)],
     ];
+    if (coverage.profile === 'bounded-source-text-v1') {
+      pairs.push(
+        ['Source text files inspected', number(coverage.files_scanned)],
+        ['Source candidates', number(coverage.files_considered)],
+        ['Credential containers not opened', number(coverage.credential_containers_unopened)],
+        ['Excluded entries', number(coverage.excluded_entries)],
+        ['Unsupported file types', number(coverage.unsupported_files)],
+        ['Bounded source coverage', coverage.scope_complete === true ? 'Complete within limits' : 'Incomplete']
+      );
+    }
     if (headerStates.length) pairs.push(['Expected headers present', headerStates.filter(Boolean).length + ' of ' + headerStates.length]);
     for (const [label, value] of pairs) {
       if (value === null) continue;
