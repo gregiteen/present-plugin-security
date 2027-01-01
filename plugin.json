@@ -97,122 +97,394 @@
       {
         "name": "platforms",
         "description": "List native collectors and guided device review coverage",
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "List native collectors and guided device review coverage.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security platforms",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security platforms --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "device",
         "description": "Guided review: --platform ios|ipados|android|chromeos|chromeos-flex|windows --device label [--stdin|--answers-json JSON]; never automatically verified",
-        "effect": "write"
+        "effect": "write",
+        "when_to_use": "Guided review: --platform ios|ipados|android|chromeos|chromeos-flex|windows --device label [--stdin|--answers-json JSON]; never automatically verified.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security device",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present security device --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "android",
         "description": "Limited device-property reads: --serial existing-authorized-adb-serial; never enables debugging",
         "timeout_ms": 60000,
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Limited device-property reads: --serial existing-authorized-adb-serial; never enables debugging.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security android",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security android --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "machine",
         "description": "Inspect local firewall, disk protection, effective SSH policy and listeners; --apply-permissions verifies local SSH permission repair",
         "timeout_ms": 120000,
-        "effect": "write"
+        "effect": "write",
+        "when_to_use": "Inspect local firewall, disk protection, effective SSH policy and listeners; --apply-permissions verifies local SSH permission repair.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security machine",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present security machine --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "volume-probe",
         "description": "Probe macOS volume mount metadata and directory access: [absolute path ...] [--json]",
         "effect": "read",
-        "output": "json"
+        "output": "json",
+        "when_to_use": "Probe macOS volume mount metadata and directory access: [absolute path ...] [--json].",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security volume-probe",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security volume-probe --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "network",
         "description": "Inspect local network listeners and host security posture",
         "timeout_ms": 120000,
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Inspect local network listeners and host security posture.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security network",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security network --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "fleet",
         "description": "Audit discovered mesh machines; optional --target hostname",
         "timeout_ms": 600000,
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Audit discovered mesh machines; optional --target hostname.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security fleet",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security fleet --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "status",
         "description": "Display active security suite modules and crypto status",
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Display active security suite modules and crypto status.",
+        "returns": {
+          "ok": "boolean",
+          "status": "security readiness and capability state",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security status --json"
+        ],
+        "next_commands": [
+          "present security platforms --json",
+          "present security android --json"
+        ]
       },
       {
         "name": "audit",
         "description": "Execute comprehensive file permission, egress policy, and SAST audit",
         "timeout_ms": 120000,
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Execute comprehensive file permission, egress policy, and SAST audit.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security audit",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security audit --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "scan",
         "description": "Run static analysis scanner for code injection and token leaks",
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Run static analysis scanner for code injection and token leaks.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security scan",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security scan --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "harden",
         "description": "Prepare observed hardening plan; --apply-permissions repairs recognized local SSH metadata",
         "timeout_ms": 120000,
-        "effect": "write"
+        "effect": "write",
+        "when_to_use": "Prepare observed hardening plan; --apply-permissions repairs recognized local SSH metadata.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security harden",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present security harden --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "plugins",
         "description": "Audit installed plugin source and auth declarations; manifests are never auto-rewritten",
         "timeout_ms": 120000,
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Audit installed plugin source and auth declarations; manifests are never auto-rewritten.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security plugins",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security plugins --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "secure-all",
         "description": "Audit entire discovered mesh fleet with explicit coverage and remediation; no blanket secured claims",
         "timeout_ms": 600000,
-        "effect": "write"
+        "effect": "write",
+        "when_to_use": "Audit entire discovered mesh fleet with explicit coverage and remediation; no blanket secured claims.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security secure-all",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present security secure-all --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "encrypt",
         "description": "Perform AES-256-GCM authenticated envelope encryption",
         "effect": "write",
-        "sensitive_output": true
+        "sensitive_output": true,
+        "when_to_use": "Perform AES-256-GCM authenticated envelope encryption.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security encrypt",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present security encrypt --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "decrypt",
         "description": "Decrypt an AES-256-GCM envelope and display plaintext in an interactive terminal",
         "effect": "read",
         "sensitive_output": true,
-        "output": "text"
+        "output": "text",
+        "when_to_use": "Decrypt an AES-256-GCM envelope and display plaintext in an interactive terminal.",
+        "returns": {
+          "output": "text output for security decrypt"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security decrypt"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "probe",
         "description": "Real HTTPS response and security-header presence check; requires --url",
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Real HTTPS response and security-header presence check; requires --url.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security probe",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security probe --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "token",
         "description": "Inspect or save the auth-managed security master key through stdin",
         "effect": "write",
-        "sensitive_output": true
+        "sensitive_output": true,
+        "when_to_use": "Inspect or save the auth-managed security master key through stdin.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security token",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present security token --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "challenge",
         "description": "Create, solve or verify authenticated proof-of-work challenges",
         "effect": "write",
-        "sensitive_output": true
+        "sensitive_output": true,
+        "when_to_use": "Create, solve or verify authenticated proof-of-work challenges.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security challenge",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present security challenge --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "bot-mitigate",
         "description": "Evaluate submission risk with optional provider challenge verification",
         "effect": "read",
-        "sensitive_output": true
+        "sensitive_output": true,
+        "when_to_use": "Evaluate submission risk with optional provider challenge verification.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security bot-mitigate",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security bot-mitigate --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "site-audit",
         "description": "Review actual website security headers on an authorized HTTPS target",
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Review actual website security headers on an authorized HTTPS target.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security site-audit",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security site-audit --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       },
       {
         "name": "site-shield",
         "description": "Print a security-header middleware snippet and identify its coverage",
-        "effect": "read"
+        "effect": "read",
+        "when_to_use": "Print a security-header middleware snippet and identify its coverage.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security site-shield",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present security site-shield --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       }
     ]
   },
