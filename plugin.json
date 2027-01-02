@@ -21,8 +21,7 @@
   "auth": {
     "plugin": "auth",
     "methods": [
-      "passkey",
-      "google-oauth2"
+      "passkey"
     ],
     "session_verification": true
   },
@@ -485,9 +484,35 @@
         "next_commands": [
           "present security status --json"
         ]
+      },
+      {
+        "name": "protocols",
+        "description": "Evaluate P1-P5 security hardening protocols against daily announcements, OSV advisories, plugin boundaries, and SSSS events",
+        "effect": "write",
+        "when_to_use": "Evaluate P1-P5 security hardening protocols on demand or via the daily scheduled task.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for security protocols",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present security protocols --daily --json"
+        ],
+        "next_commands": [
+          "present security status --json"
+        ]
       }
     ]
   },
+  "tasks": [
+    {
+      "intent": "Evaluate P1-P5 security hardening protocols against daily announcements, OSV advisories, and plugin boundaries",
+      "schedule": "45 4 * * *",
+      "command": "protocols",
+      "placement": "selected-node"
+    }
+  ],
   "ui": {
     "home": "home",
     "design_tokens": "DESIGN.md",

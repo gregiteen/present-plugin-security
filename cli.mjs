@@ -19,6 +19,7 @@ import { auditAndroid } from './src/android.mjs';
 import { scanSource } from "./src/scanner.mjs";
 import { websiteMiddleware } from './src/site-shield.mjs';
 import { volumeProbeCommand } from './src/volumes.mjs';
+import { runHardeningProtocols } from './src/hardening-protocols.mjs';
 
 const TOKEN_KEY = "SECURITY_MASTER_KEY";
 const CHALLENGE_KEY = "CHALLENGE_SECRET_KEY";
@@ -285,7 +286,13 @@ async function auditWebsiteUrl(targetUrl) {
     // 1. Content-Security-Policy
     const csp = headers["content-security-policy"];
     if (csp && /(?:^|;)\s*(?:default-src|script-src)\s+[^;\s]/i.test(csp)) {
-      checks.push({ name: "Content-Security-Policy", status: "PASS", detail: "Content or script source policy observed" });
+      const hasUnsafeScript = /(?:^|;)\s*(?:default-src|script-src)\s+[^;]*'(?:unsafe-eval|unsafe-inline)'/i.test(csp);
+      if (hasUnsafeScript) {
+        score -= 15;
+        checks.push({ name: "Content-Security-Policy", status: "WARN", detail: "CSP permits unsafe-eval or unsafe-inline script execution" });
+      } else {
+        checks.push({ name: "Content-Security-Policy", status: "PASS", detail: "Content or script source policy observed" });
+      }
     } else {
       score -= 25;
       checks.push({ name: "Content-Security-Policy", status: "FAIL", detail: "Missing CSP header; vulnerable to XSS and injection" });
@@ -845,6 +852,20 @@ async function probeCommand(args) {
   if (!response.ok || Object.values(headers).some(present => !present)) process.exitCode = 1;
 }
 
+async function protocolsCommand(args) {
+  const json = args.includes("--json");
+  const daily = args.includes("--daily");
+  const osv = args.includes("--osv");
+  const persistSsss = args.includes("--persist-ssss");
+  const report = await runHardeningProtocols({ daily, osv, persistSsss });
+  if (report.status !== "passed") process.exitCode = 1;
+  if (json) console.log(JSON.stringify(report, null, 2));
+  else {
+    console.log(`Hardening Protocols (${report.mode}): ${report.status}`);
+    for (const p of report.protocols) console.log(`  • ${p.id}: ${p.status}`);
+  }
+}
+
 async function tokenCommand(args) {
   const [action = "status"] = args;
   const json = args.includes("--json");
@@ -910,6 +931,7 @@ const IMPLEMENTED = {
   "bot-mitigate": botMitigateCommand,
   "site-audit": siteAuditCommand,
   "site-shield": siteShieldCommand,
+  protocols: protocolsCommand,
   encrypt: encryptCommand,
   decrypt: decryptCommand,
   probe: probeCommand,

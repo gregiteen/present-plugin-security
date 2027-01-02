@@ -38,3 +38,7 @@ Windows/Android collectors are fixture-tested on the sanctioned Mac mini; live e
 
 
 Scanner coverage includes JavaScript/TypeScript, Python, shell/PowerShell, Markdown agent instructions, JSON/JSONC, common environment/configuration files and text key material. It reports embedded credential candidates, private-key markers, credential containers without opening them, dynamic credential reads, synthetic signing defaults and uninspected links. No source includes or environment references are followed. Private runtime state stays outside source scan scope. Findings omit source excerpts and matched values. No-follow bounded reads recheck file identity; unreadable or changed files produce an incomplete result. Read `coverage` and `status` from the CLI; an empty or unsupported selected source is incomplete, and an empty findings list does not establish runtime enforcement, Git-history coverage or certification. Test evidence belongs to the current owner revision and separate production qualification.
+
+## Hardening protocols
+
+Run `present security protocols --daily --json` (with optional `--osv` and `--persist-ssss`) to evaluate P1–P5 security hardening protocols across daily announcements, locked dependency OSV advisories, plugin boundaries and SSSS event digests.

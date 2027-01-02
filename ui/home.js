@@ -19,7 +19,7 @@ const CHECKS = {
   'ro.boot.flash.locked': 'Bootloader lock', 'ro.crypto.state': 'Reported disk protection',
   'ro.build.version.security_patch': 'Reported security patch', 'device-settings-review': 'Device settings review',
 };
-const ASSESSMENTS = new Set(['machine', 'network', 'fleet', 'plugins', 'audit', 'harden', 'probe', 'scan', 'device', 'android']);
+const ASSESSMENTS = new Set(['machine', 'network', 'fleet', 'plugins', 'audit', 'harden', 'probe', 'scan', 'device', 'android', 'protocols']);
 
 const MARKUP = [
   '<style>',
@@ -47,7 +47,7 @@ const MARKUP = [
   '<p id="local-state" role="status">Reading local capability metadata…</p>',
   '<div class="workbench"><section aria-label="Start an assessment">',
   '<h3>Assess a target</h3><p>Use the machine, network and mesh controls for targets you administer.</p>',
-  '<div class="buttons"><button type="button" data-action="machine">This machine</button><button type="button" data-action="network">Network posture</button><button type="button" data-action="fleet">Mesh fleet</button></div>',
+  '<div class="buttons"><button type="button" data-action="machine">This machine</button><button type="button" data-action="network">Network posture</button><button type="button" data-action="fleet">Mesh fleet</button><button type="button" data-action="protocols">Hardening protocols</button></div>',
   '<details><summary>Mesh target</summary><form id="mesh-form"><label>Discovered machine<input id="target" maxlength="128" required></label><button type="button">Inspect target</button></form></details>',
   '<details><summary>Source and plugin review</summary><p>Review approved source and agent instructions. A bounded scan is not a runtime security certification.</p><div class="buttons"><button type="button" data-action="plugins">Installed plugins</button><button type="button" data-action="audit">Baseline audit</button></div><form id="scan-form"><label>Source directory<input id="source" maxlength="512" required></label><button type="button">Review source</button></form></details>',
   '<details><summary>Website headers</summary><p>Check a single HTTPS URL you are authorized to test.</p><form id="web-form"><label>HTTPS URL<input id="website" type="url" maxlength="512" required placeholder="https://example.org"></label><button type="button">Check response</button></form></details>',
@@ -226,6 +226,8 @@ export class SecurityHome extends HTMLElement {
       ['Manually reviewed', number(coverage.reviewed)],
       ['Source findings', number(report.total_findings ?? report.findings_count)],
       ['Plugins assessed', number(report.total_plugins ?? report.plugins_audited)],
+      ['Lock coordinates checked', number(report.lockCoordinatesCount ?? report.osv?.checked)],
+      ['OSV advisory matches', number(report.osv?.matched)],
       ['SSH permissions changed', number(report.remediation?.changed ?? report.applied_count)],
       ['HTTPS response status', number(report.status)],
       ['Response latency (ms)', number(report.latency_ms)],
